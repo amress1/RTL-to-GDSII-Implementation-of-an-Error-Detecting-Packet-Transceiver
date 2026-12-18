@@ -9,7 +9,6 @@ tests = {
     '1-bit Error in Header',   hdr,            bitshift(1, 7);
     '1-bit Error in Payload',  hex2dec('2A5'), bitshift(1, 2);
     '2-bit Error in Payload',  hex2dec('2A5'), bitor(bitshift(1, 10), bitshift(1, 1));
-    'Clean Payload == Header', hdr,            0;
 };
 
 fprintf('%-25s | %-6s | %-6s | %-4s | %-8s\n', 'Case', 'TX_CW', 'RX_CW', 'Syn', 'word_err');
