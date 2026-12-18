@@ -1,0 +1,35 @@
+1. TX
+---------------------------------------------------------------
+TX Test Case                   | Codewords            | Result
+---------------------------------------------------------------
+1. Clean Packet (0x2A5)        | HDR=0x7ebe PAY=0x2a58 | PASS
+2. Payload == Header (0x7EB)   | HDR=0x7ebe PAY=0x7ebe | PASS
+3. Back-to-Back Packet         | 0x2A58 -> 0x7EBE     | PASS
+---------------------------------------------------------------
+ALL TX TESTS PASSED!
+
+
+2. RX
+---------------------------------------------------------
+RX Test Case                   | RX Output     | Result
+---------------------------------------------------------
+1. Clean Packet (0x2A5)        | RX_DATA=0x2a5 | PASS
+2. 1-bit Error in Header       | RX_DATA=0x2a5 | PASS
+3. 1-bit Error in Payload      | RX_DATA=0x2a5 | PASS
+4. 2-bit Error in Payload      | RX_DATA=0x2e5 | PASS
+5. Payload == Header (0x7EB)   | RX_DATA=0x7eb | PASS
+---------------------------------------------------------
+ALL RX TESTS PASSED!
+
+
+3. Top-Level
+---------------------------------------------------------------------------
+Test Case                      | TX Codewords         | RX Output     | Result
+---------------------------------------------------------------------------
+1. Clean Packet (0x2A5)        | HDR=0x7ebe PAY=0x2a58 | RX_DATA=0x2a5 | PASS
+2. 1-bit Error in Header       | HDR=0x7ebe PAY=0x2a58 | RX_DATA=0x2a5 | PASS
+3. 1-bit Error in Payload      | HDR=0x7ebe PAY=0x2a58 | RX_DATA=0x2a5 | PASS
+4. 2-bit Error in Payload      | HDR=0x7ebe PAY=0x2a58 | RX_DATA=0x2e5 | PASS
+5. Payload == Header (0x7EB)   | HDR=0x7ebe PAY=0x7ebe | RX_DATA=0x7eb | PASS
+---------------------------------------------------------------------------
+ALL TESTS PASSED!
