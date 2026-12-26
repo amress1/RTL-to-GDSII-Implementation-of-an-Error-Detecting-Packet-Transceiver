@@ -1,6 +1,6 @@
 #@ # 
 #@ # Running pt_shell Version G-2012.06-SP2 for amd64 -- Aug 30, 2012
-#@ # Date:   Mon Nov 26 12:36:52 2018
+#@ # Date:   Mon Nov 26 15:13:01 2018
 #@ # Run by: ahesham@localhost.localdomain
 #@ 
 
@@ -64,43 +64,275 @@ source /usr/synopsys/PrimeTime/admin/setup/.synopsys_pt.setup
 #@ 
 #@ # -- End source /usr/synopsys/PrimeTime/admin/setup/.synopsys_pt.setup
 
-source -echo -verbose sta_corners.tcl
-#@ # -- Starting source sta_corners.tcl
+source -echo -verbose pt.tcl
+#@ # -- Starting source pt.tcl
 
-#@ set design transceiver_top
-#@ set lib_path "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
-#@ set search_path [list . $lib_path]
+#@ # PrimeTime Multi-Corner STA Script for sdet (Post-Synthesis Netlist)
 #@ 
-#@ sh mkdir -p report
+#@ set design       "transceiver_top"
+#@ set netlist_file "./output/transceiver_top.v"
+#@ set cons_file    "./output/transceiver_top.sdc"
+#@ set LIB_PATH     "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
 #@ 
+#@ sh rm -rf pt_reports
+#@ sh mkdir pt_reports
+#@ 
+#@ # Flat list: every 3 elements are {Corner_Tag  DB_Filename  Operating_Condition}
 #@ set corners {
-#@     {ss NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low}
-#@     {tt NangateOpenCellLibrary_tt1p1v25c.db   NangateOpenCellLibrary_tt1p1v25c   typical}
-#@     {ff NangateOpenCellLibrary_ff1p25v0c.db   NangateOpenCellLibrary_ff1p25v0c   fast}
+#@     SS_corner  NangateOpenCellLibrary_ss0p95vn40c.db  worst_low
+#@     TT_corner NangateOpenCellLibrary_tt1p1v25c.db typical
+#@     FF_corner  NangateOpenCellLibrary_ff1p25v0c.db   fast
 #@ }
 #@ 
-#@ foreach c $corners {
-#@     set tag    [lindex $c 0]
-#@     set db     [lindex $c 1]
-#@     set lib    [lindex $c 2]
-#@     set opcond [lindex $c 3]
+#@ foreach {tag db_file op_cond} $corners {
 #@ 
-#@     set link_path "* $db"
-#@     set target_library $db
+#@     # 1. Clear previous corner design and libraries from memory
+#@     if {$tag ne "SS_corner"} {
+#@         remove_design -all
+#@     }
 #@ 
-#@     read_verilog ./output/${design}.v
+#@     # 2. Load single-corner Liberty DB
+#@     set search_path    [list . $LIB_PATH]
+#@     set target_library [list $db_file]
+#@     set link_library   [list * $db_file]
+#@ 
+#@     # 3. Read synthesized gate-level netlist and link
+#@     read_verilog $netlist_file
 #@     current_design $design
-#@     link_design $design
+#@     link_design
 #@ 
-#@     read_sdc ./output/${design}.sdc
-#@     set_operating_conditions -library $lib $opcond
+#@     # 4. Set corner operating conditions
+#@     set_operating_conditions $op_cond
 #@ 
-#@     update_timing
-#@     report_timing -delay_type max -max_paths 5 > ./report/pt_${tag}_setup.rpt
-#@     report_timing -delay_type min -max_paths 5 > ./report/pt_${tag}_hold.rpt
-#@     report_constraint -all_violators > ./report/pt_${tag}_violators.rpt
+#@     # 5. Apply timing constraints (ideal clock + uncertainty, wire-load delays)
+#@     source $cons_file
 #@ 
-#@     remove_design -all
+#@     # 6. Update timing and check constraint coverage
+#@     check_timing -verbose > ./pt_reports/${design}_${tag}_check_timing.rpt
+#@ 
+#@     # 7. Generate Setup (max) and Hold (min) timing reports
+#@     report_timing -delay_type max -max_paths 10 -slack_lesser_than 10 > ./pt_reports/${design}_${tag}_setup.rpt
+#@     report_timing -delay_type min -max_paths 10 -slack_lesser_than 10 > ./pt_reports/${design}_${tag}_hold.rpt
+#@ 
 #@ }
+#@ # -- Starting source ./output/transceiver_top.sdc
+
+#@ ###################################################################
+#@ 
+#@ # Created by write_sdc on Mon Nov 26 15:12:49 2018
+#@ 
+#@ ###################################################################
+#@ set sdc_version 1.9
+#@ 
+#@ set_units -time ns -resistance MOhm -capacitance fF -voltage V -current mA
+#@ set_max_area 0
+#@ create_clock [get_ports clk]  -period 1  -waveform {0 0.5}
+#@ set_clock_uncertainty -setup 0.35  [get_clocks clk]
+#@ set_clock_uncertainty -hold 0.05  [get_clocks clk]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports rst_n]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports tx_start]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[10]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[9]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[8]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[7]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[6]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[5]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[4]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[3]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[2]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[1]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[0]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[14]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[13]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[12]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[11]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[10]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[9]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[8]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[7]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[6]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[5]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[4]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[3]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[2]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[1]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports tx_busy]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[14]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[13]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[12]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[11]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[10]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[9]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[8]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[7]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[6]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[5]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[4]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[3]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[2]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[1]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[10]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[9]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[8]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[7]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[6]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[5]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[4]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[3]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[2]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[1]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports rx_valid]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports rx_error]
+#@ # -- End source ./output/transceiver_top.sdc
+
+#@ # -- Starting source ./output/transceiver_top.sdc
+
+#@ ###################################################################
+#@ 
+#@ # Created by write_sdc on Mon Nov 26 15:12:49 2018
+#@ 
+#@ ###################################################################
+#@ set sdc_version 1.9
+#@ 
+#@ set_units -time ns -resistance MOhm -capacitance fF -voltage V -current mA
+#@ set_max_area 0
+#@ create_clock [get_ports clk]  -period 1  -waveform {0 0.5}
+#@ set_clock_uncertainty -setup 0.35  [get_clocks clk]
+#@ set_clock_uncertainty -hold 0.05  [get_clocks clk]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports rst_n]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports tx_start]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[10]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[9]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[8]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[7]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[6]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[5]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[4]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[3]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[2]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[1]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[0]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[14]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[13]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[12]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[11]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[10]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[9]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[8]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[7]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[6]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[5]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[4]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[3]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[2]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[1]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports tx_busy]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[14]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[13]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[12]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[11]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[10]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[9]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[8]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[7]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[6]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[5]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[4]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[3]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[2]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[1]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[10]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[9]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[8]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[7]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[6]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[5]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[4]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[3]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[2]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[1]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports rx_valid]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports rx_error]
+#@ # -- End source ./output/transceiver_top.sdc
+
+#@ # -- Starting source ./output/transceiver_top.sdc
+
+#@ ###################################################################
+#@ 
+#@ # Created by write_sdc on Mon Nov 26 15:12:49 2018
+#@ 
+#@ ###################################################################
+#@ set sdc_version 1.9
+#@ 
+#@ set_units -time ns -resistance MOhm -capacitance fF -voltage V -current mA
+#@ set_max_area 0
+#@ create_clock [get_ports clk]  -period 1  -waveform {0 0.5}
+#@ set_clock_uncertainty -setup 0.35  [get_clocks clk]
+#@ set_clock_uncertainty -hold 0.05  [get_clocks clk]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports rst_n]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports tx_start]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[10]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[9]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[8]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[7]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[6]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[5]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[4]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[3]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[2]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[1]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {tx_data[0]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[14]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[13]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[12]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[11]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[10]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[9]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[8]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[7]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[6]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[5]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[4]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[3]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[2]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[1]}]
+#@ set_input_delay -clock clk  -max 0.2  [get_ports {rx_link_in[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports tx_busy]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[14]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[13]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[12]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[11]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[10]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[9]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[8]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[7]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[6]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[5]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[4]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[3]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[2]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[1]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {tx_link_out[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[10]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[9]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[8]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[7]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[6]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[5]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[4]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[3]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[2]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[1]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports {rx_data[0]}]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports rx_valid]
+#@ set_output_delay -clock clk  -max 0.2  [get_ports rx_error]
+#@ # -- End source ./output/transceiver_top.sdc
+
 #@ 
 #@ exit

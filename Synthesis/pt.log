@@ -8,104 +8,100 @@ This program is proprietary and confidential information of Synopsys, Inc.
 and may be used and disclosed only as authorized in a license agreement
 controlling such use and disclosure.
 
-set design transceiver_top
+# PrimeTime Multi-Corner STA Script for sdet (Post-Synthesis Netlist)
+set design       "transceiver_top"
 transceiver_top
-set lib_path "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
+set netlist_file "./output/transceiver_top.v"
+./output/transceiver_top.v
+set cons_file    "./output/transceiver_top.sdc"
+./output/transceiver_top.sdc
+set LIB_PATH     "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
 /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
-set search_path [list . $lib_path]
-. /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
-sh mkdir -p report
+sh rm -rf pt_reports
+sh mkdir pt_reports
+# Flat list: every 3 elements are {Corner_Tag  DB_Filename  Operating_Condition}
 set corners {
-    {ss NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low}
-    {tt NangateOpenCellLibrary_tt1p1v25c.db   NangateOpenCellLibrary_tt1p1v25c   typical}
-    {ff NangateOpenCellLibrary_ff1p25v0c.db   NangateOpenCellLibrary_ff1p25v0c   fast}
+    SS_corner  NangateOpenCellLibrary_ss0p95vn40c.db  worst_low
+    TT_corner NangateOpenCellLibrary_tt1p1v25c.db typical
+    FF_corner  NangateOpenCellLibrary_ff1p25v0c.db   fast
 }
 
-    {ss NangateOpenCellLibrary_ss0p95vn40c.db NangateOpenCellLibrary_ss0p95vn40c worst_low}
-    {tt NangateOpenCellLibrary_tt1p1v25c.db   NangateOpenCellLibrary_tt1p1v25c   typical}
-    {ff NangateOpenCellLibrary_ff1p25v0c.db   NangateOpenCellLibrary_ff1p25v0c   fast}
+    SS_corner  NangateOpenCellLibrary_ss0p95vn40c.db  worst_low
+    TT_corner NangateOpenCellLibrary_tt1p1v25c.db typical
+    FF_corner  NangateOpenCellLibrary_ff1p25v0c.db   fast
 
-foreach c $corners {
-    set tag    [lindex $c 0]
-    set db     [lindex $c 1]
-    set lib    [lindex $c 2]
-    set opcond [lindex $c 3]
+foreach {tag db_file op_cond} $corners {
 
-    set link_path "* $db"
-    set target_library $db
+    # 1. Clear previous corner design and libraries from memory
+    if {$tag ne "SS_corner"} {
+        remove_design -all
+    }
 
-    read_verilog ./output/${design}.v
+    # 2. Load single-corner Liberty DB
+    set search_path    [list . $LIB_PATH]
+    set target_library [list $db_file]
+    set link_library   [list * $db_file]
+
+    # 3. Read synthesized gate-level netlist and link
+    read_verilog $netlist_file
     current_design $design
-    link_design $design
+    link_design
 
-    read_sdc ./output/${design}.sdc
-    set_operating_conditions -library $lib $opcond
+    # 4. Set corner operating conditions
+    set_operating_conditions $op_cond
 
-    update_timing
-    report_timing -delay_type max -max_paths 5 > ./report/pt_${tag}_setup.rpt
-    report_timing -delay_type min -max_paths 5 > ./report/pt_${tag}_hold.rpt
-    report_constraint -all_violators > ./report/pt_${tag}_violators.rpt
+    # 5. Apply timing constraints (ideal clock + uncertainty, wire-load delays)
+    source $cons_file
 
-    remove_design -all
+    # 6. Update timing and check constraint coverage
+    check_timing -verbose > ./pt_reports/${design}_${tag}_check_timing.rpt
+
+    # 7. Generate Setup (max) and Hold (min) timing reports
+    report_timing -delay_type max -max_paths 10 -slack_lesser_than 10 > ./pt_reports/${design}_${tag}_setup.rpt
+    report_timing -delay_type min -max_paths 10 -slack_lesser_than 10 > ./pt_reports/${design}_${tag}_hold.rpt
+
 }
 Loading verilog file '/home/ahesham/Desktop/amr/Project/Synthesis/output/transceiver_top.v'
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db'
 Linking design transceiver_top...
 Information: Removing 2 unneeded designs..... (LNK-034)
-Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c.....
-Information: total 117 library cells are unused.
+Information: 113 (84.33%) library cells are unused in library NangateOpenCellLibrary_ss0p95vn40c.....
+Information: total 113 library cells are unused.
 Design 'transceiver_top' was successfully linked.
-
-Reading SDC version 1.9...
-Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25v0c' (SEL-003)
-Error: Nothing matched for min_lib (SEL-005)
-Warning: Some timing arcs have been disabled for breaking timing loops
-	or because of constant propagation. Use the 'report_disable_timing'
-	command to get the list of these disabled timing arcs. (PTE-003)
+Information: Setting sdc_version outside of an SDC file has no effect (SDC-1)
 Removing design 'transceiver_top'...
 Loading verilog file '/home/ahesham/Desktop/amr/Project/Synthesis/output/transceiver_top.v'
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db'
 Linking design transceiver_top...
 Information: Removing 2 unneeded designs..... (LNK-034)
-Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c.....
-Information: total 117 library cells are unused.
+Information: 113 (84.33%) library cells are unused in library NangateOpenCellLibrary_tt1p1v25c.....
+Information: total 113 library cells are unused.
 Design 'transceiver_top' was successfully linked.
-
-Reading SDC version 1.9...
-Warning: Nothing implicitly matched 'NangateOpenCellLibrary_ff1p25v0c' (SEL-003)
-Error: Nothing matched for min_lib (SEL-005)
-Warning: Some timing arcs have been disabled for breaking timing loops
-	or because of constant propagation. Use the 'report_disable_timing'
-	command to get the list of these disabled timing arcs. (PTE-003)
+Information: Setting sdc_version outside of an SDC file has no effect (SDC-1)
 Removing design 'transceiver_top'...
 Loading verilog file '/home/ahesham/Desktop/amr/Project/Synthesis/output/transceiver_top.v'
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
 Linking design transceiver_top...
 Information: Removing 2 unneeded designs..... (LNK-034)
-Information: 117 (87.31%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c.....
-Information: total 117 library cells are unused.
+Information: 113 (84.33%) library cells are unused in library NangateOpenCellLibrary_ff1p25v0c.....
+Information: total 113 library cells are unused.
 Design 'transceiver_top' was successfully linked.
-
-Reading SDC version 1.9...
-Warning: Some timing arcs have been disabled for breaking timing loops
-	or because of constant propagation. Use the 'report_disable_timing'
-	command to get the list of these disabled timing arcs. (PTE-003)
-Removing design 'transceiver_top'...
+Information: Setting sdc_version outside of an SDC file has no effect (SDC-1)
 exit
-Information: Defining new variable 'c'. (CMD-041)
 Information: Defining new variable 'tag'. (CMD-041)
+Information: Defining new variable 'netlist_file'. (CMD-041)
 Information: Defining new variable 'corners'. (CMD-041)
-Information: Defining new variable 'lib'. (CMD-041)
-Information: Defining new variable 'lib_path'. (CMD-041)
-Information: Defining new variable 'opcond'. (CMD-041)
+Information: Defining new variable 'db_file'. (CMD-041)
+Information: Defining new variable 'LIB_PATH'. (CMD-041)
+Information: Defining new variable 'cons_file'. (CMD-041)
 Information: Defining new variable 'design'. (CMD-041)
-Information: Defining new variable 'db'. (CMD-041)
+Information: Defining new variable 'op_cond'. (CMD-041)
 
-Timing updates: 3 (0 implicit, 3 explicit) (0 incremental, 3 full)
+Timing updates: 3 (3 implicit, 0 explicit) (0 incremental, 3 full)
 Noise updates: 0 (0 implicit, 0 explicit) (0 incremental, 0 full)
-Maximum memory usage for this session: 152.41 MB
-CPU usage for this session: 1 seconds 
+Maximum memory usage for this session: 146.56 MB
+CPU usage for this session: 2 seconds 
 Elapsed time for this session: 6 seconds
-Diagnostics summary: 2 errors, 5 warnings, 11 informationals
+Diagnostics summary: 9 warnings, 14 informationals
 
 Thank you for using pt_shell!

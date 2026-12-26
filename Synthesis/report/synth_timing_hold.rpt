@@ -6,7 +6,7 @@ Report : timing
         -max_paths 1
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:40 2018
+Date   : Mon Nov 26 15:12:53 2018
 ****************************************
 
 Operating Conditions: fast   Library: NangateOpenCellLibrary_ff1p25v0c

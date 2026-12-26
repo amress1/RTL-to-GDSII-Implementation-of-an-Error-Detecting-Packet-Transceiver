@@ -8,7 +8,7 @@ Report : power
         -analysis_effort low
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:40 2018
+Date   : Mon Nov 26 15:12:54 2018
 ****************************************
 
 
@@ -34,12 +34,12 @@ Power-specific unit information :
     Leakage Power Units = 1nW
 
 
-  Cell Internal Power  = 164.3462 uW   (88%)
-  Net Switching Power  =  21.6251 uW   (12%)
+  Cell Internal Power  = 266.5587 uW   (88%)
+  Net Switching Power  =  37.7631 uW   (12%)
                          ---------
-Total Dynamic Power    = 185.9714 uW  (100%)
+Total Dynamic Power    = 304.3218 uW  (100%)
 
-Cell Leakage Power     =   1.5513 uW
+Cell Leakage Power     =   1.6071 uW
 
 
                  Internal         Switching           Leakage            Total
@@ -49,9 +49,9 @@ io_pad             0.0000            0.0000            0.0000            0.0000 
 memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
 black_box          0.0000            0.0000            0.0000            0.0000  (   0.00%)
 clock_network      0.0000            0.0000            0.0000            0.0000  (   0.00%)
-register         147.4591            2.3715          797.7599          150.6284  (  80.33%)
+register         236.8966            3.7878          805.0210          241.4895  (  78.94%)
 sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
-combinational     16.8871           19.2536          753.5546           36.8943  (  19.67%)
+combinational     29.6621           33.9753          802.0788           64.4395  (  21.06%)
 --------------------------------------------------------------------------------------------------
-Total            164.3462 uW        21.6251 uW     1.5513e+03 nW       187.5227 uW
+Total            266.5587 uW        37.7631 uW     1.6071e+03 nW       305.9289 uW
 1

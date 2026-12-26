@@ -119,11 +119,11 @@ Current design is 'transceiver_top'.
 {transceiver_top}
 check_design
 1
-create_clock -name clk -period 1.6 -waveform {0 0.8} [get_ports clk]
+create_clock -name clk -period 1 -waveform {0 0.5} [get_ports clk]
 1
-set_input_delay -max 0.75 -clock [get_clocks clk] [remove_from_collection [all_inputs] [get_ports clk]]
+set_input_delay  -max 0.2 -clock [get_clocks clk] [remove_from_collection [all_inputs] [get_ports clk]]
 1
-set_output_delay -max 0.75 -clock [get_clocks clk] [all_outputs]
+set_output_delay -max 0.2 -clock [get_clocks clk] [all_outputs]
 1
 set_clock_uncertainty -setup 0.35 [get_clocks clk]
 1
@@ -138,7 +138,7 @@ Information: Updating graph... (UID-83)
 Report : clocks
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:38 2018
+Date   : Mon Nov 26 15:12:49 2018
 ****************************************
 
 Attributes:
@@ -150,7 +150,7 @@ Attributes:
 
 Clock          Period   Waveform            Attrs     Sources
 --------------------------------------------------------------------------------
-clk              1.60   {0 0.8}                       {clk}
+clk              1.00   {0 0.5}                       {clk}
 --------------------------------------------------------------------------------
 1
 check_timing 
@@ -220,7 +220,7 @@ report_lib NangateOpenCellLibrary_ss0p95vn40c
 Report : library
 Library: NangateOpenCellLibrary_ss0p95vn40c
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:38 2018
+Date   : Mon Nov 26 15:12:49 2018
 ****************************************
 
 Library Type            : Technology, PG pin Based
@@ -667,7 +667,7 @@ report_design
 Report : design
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:38 2018
+Date   : Mon Nov 26 15:12:49 2018
 ****************************************
 
 Design allows ideal nets on clock nets.
@@ -748,9 +748,13 @@ Design Parameters:
 Information: This design contains unmapped logic. (RPT-7)
 1
 #source ./cons/cons.tcl
+write_sdc  output/${design}.sdc 
+1
 set_operating_conditions     -min_library "NangateOpenCellLibrary_ff1p25v0c" -min "fast"     -max_library "NangateOpenCellLibrary_ss0p95vn40c" -max "worst_low"
 Using operating conditions 'worst_low' found in library 'NangateOpenCellLibrary_ss0p95vn40c'.
 Using operating conditions 'fast' found in library 'NangateOpenCellLibrary_ff1p25v0c'.
+1
+set_clock_uncertainty -setup 0.41 [get_clocks clk]
 1
 compile -map_effort high
 Information: Evaluating DesignWare library utilization. (UISN-27)
@@ -782,21 +786,31 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                            
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT         
   --------- --------- --------- --------- --------- -------------------------
-    0:00:01     411.5      0.00       0.0       0.0                          
-    0:00:01     411.5      0.00       0.0       0.0                          
-    0:00:01     411.5      0.00       0.0       0.0                          
-    0:00:01     411.5      0.00       0.0       0.0                          
-    0:00:01     411.5      0.00       0.0       0.0                          
-    0:00:01     411.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
+    0:00:01     422.4      0.02       0.0       0.0                          
+    0:00:01     422.4      0.02       0.0       0.0                          
+    0:00:01     422.4      0.02       0.0       0.0                          
+    0:00:01     422.4      0.02       0.0       0.0                          
+    0:00:01     422.4      0.02       0.0       0.0                          
+    0:00:01     422.4      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:01     379.8      0.02       0.0       0.0                          
+    0:00:02     379.8      0.02       0.0       0.0                          
+    0:00:02     379.8      0.02       0.0       0.0                          
+    0:00:02     379.8      0.02       0.0       0.0                          
+    0:00:02     380.1      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
 
 
 
@@ -806,9 +820,12 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                            
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT         
   --------- --------- --------- --------- --------- -------------------------
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     370.5      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
+    0:00:02     380.6      0.02       0.0       0.0                          
+    0:00:02     394.5      0.01       0.0       0.0                          
+    0:00:02     394.2      0.01       0.0       0.0                          
+    0:00:02     394.2      0.01       0.0       0.0 u_rx/rx_valid_reg/D      
+    0:00:02     394.2      0.01       0.0       0.0                          
+    0:00:03     392.4      0.01       0.0       0.0                          
 
 
   Beginning Area-Recovery Phase  (max_area 0)
@@ -817,48 +834,53 @@ Information: Updating design information... (UID-85)
    ELAPSED            WORST NEG TOTAL NEG  DESIGN                            
     TIME      AREA      SLACK     SLACK   RULE COST         ENDPOINT         
   --------- --------- --------- --------- --------- -------------------------
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     369.7      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
-    0:00:01     365.8      0.00       0.0       0.0                          
+    0:00:03     392.4      0.01       0.0       0.0                          
+    0:00:03     392.4      0.01       0.0       0.0                          
+    0:00:03     392.4      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     390.2      0.01       0.0       0.0                          
+    0:00:03     382.0      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     380.6      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.9      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
+    0:00:03     375.1      0.01       0.0       0.0                          
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db'
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_tt1p1v25c.db'
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ff1p25v0c.db'
 
   Optimization Complete
   ---------------------
+1
+set_clock_uncertainty -setup 0.35 [get_clocks clk]
 1
 #compile -gate_clock -map_effort high
 report_area > ./report/synth_area.rpt
@@ -869,8 +891,6 @@ report_timing -max_paths 10 > ./report/synth_timing.rpt
 report_timing -delay_type min > ./report/synth_timing_hold.rpt
 report_power > ./report/synth_power.rpt
 #report_clock_gating > ./report/synth_clk_gating.rpt
-write_sdc  output/${design}.sdc 
-1
 define_name_rules  no_case -case_insensitive
 1
 change_names -rule no_case -hierarchy
@@ -896,6 +916,6 @@ exit
 
 Memory usage for main task 174 Mbytes.
 Memory usage for this session 174 Mbytes.
-CPU usage for this session 3 seconds ( 0.00 hours ).
+CPU usage for this session 6 seconds ( 0.00 hours ).
 
 Thank you...

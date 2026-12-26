@@ -3,7 +3,7 @@
 Report : cell
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:40 2018
+Date   : Mon Nov 26 15:12:53 2018
 ****************************************
 
 Attributes:
@@ -15,10 +15,10 @@ Attributes:
 
 Cell                      Reference       Library             Area  Attributes
 --------------------------------------------------------------------------------
-u_rx                      rx                              139.650002
+u_rx                      rx                              148.694002
                                                                     h, n
-u_tx                      tx                              226.100005
+u_tx                      tx                              226.366005
                                                                     h, n
 --------------------------------------------------------------------------------
-Total 2 cells                                             365.750007
+Total 2 cells                                             375.060007
 1

@@ -31,9 +31,9 @@ elaborate $design -lib work
 current_design 
 check_design
 
-create_clock -name clk -period 1.6 -waveform {0 0.8} [get_ports clk]
-set_input_delay -max 0.75 -clock [get_clocks clk] [remove_from_collection [all_inputs] [get_ports clk]]
-set_output_delay -max 0.75 -clock [get_clocks clk] [all_outputs]
+create_clock -name clk -period 1 -waveform {0 0.5} [get_ports clk]
+set_input_delay  -max 0.2 -clock [get_clocks clk] [remove_from_collection [all_inputs] [get_ports clk]]
+set_output_delay -max 0.2 -clock [get_clocks clk] [all_outputs]
 set_clock_uncertainty -setup 0.35 [get_clocks clk]
 set_clock_uncertainty -hold  0.05 [get_clocks clk]
 set_max_area 0
@@ -46,11 +46,15 @@ report_design
 
 #source ./cons/cons.tcl
 
+write_sdc  output/${design}.sdc 
+
 set_operating_conditions \
     -min_library "NangateOpenCellLibrary_ff1p25v0c" -min "fast" \
     -max_library "NangateOpenCellLibrary_ss0p95vn40c" -max "worst_low"
 
+set_clock_uncertainty -setup 0.41 [get_clocks clk]
 compile -map_effort high
+set_clock_uncertainty -setup 0.35 [get_clocks clk]
 #compile -gate_clock -map_effort high
 
 
@@ -63,8 +67,6 @@ report_timing -delay_type min > ./report/synth_timing_hold.rpt
 report_power > ./report/synth_power.rpt
 #report_clock_gating > ./report/synth_clk_gating.rpt
  
-write_sdc  output/${design}.sdc 
-
 define_name_rules  no_case -case_insensitive
 change_names -rule no_case -hierarchy
 change_names -rule verilog -hierarchy

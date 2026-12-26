@@ -18,23 +18,37 @@ controlling such use and disclosure.
 
 Build: 2415091
 Hostname: localhost.localdomain (RHEL64)
-Current time: Mon Nov 26 12:40:00 2018
+Current time: Mon Nov 26 15:13:54 2018
 
 Loading db file '/usr/synopsys/Formality/libraries/syn/gtech.db'
+##NOTE: make sure the network is connected before running formality
 set design transceiver_top
 transceiver_top
+set SSLIB "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db"
+/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db
 set_app_var search_path "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
 /home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM
-read_db NangateOpenCellLibrary_ss0p95vn40c.db
+read_db -technology_library [list NangateOpenCellLibrary_ss0p95vn40c.db]
 Loading db file '/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM/NangateOpenCellLibrary_ss0p95vn40c.db'
 1
-read_verilog -r {../RTL/tx.v ../RTL/rx.v ../RTL/transceiver_top.v}
+set synopsys_auto_setup true
+true
+set_svf "./default.svf"
+SVF set to './default.svf'.
+1
+##Reference Container
+# Read reference Design Verilog Files
+read_verilog -container r [list "../RTL/tx.v" "../RTL/rx.v" "../RTL/transceiver_top.v"]
 No target library specified, default is WORK
+Initializing DesignWare ...
+Initialization Complete
 Loading verilog file '/home/ahesham/Desktop/amr/Project/RTL/tx.v'
 Loading verilog file '/home/ahesham/Desktop/amr/Project/RTL/rx.v'
 Loading verilog file '/home/ahesham/Desktop/amr/Project/RTL/transceiver_top.v'
 Current container set to 'r'
 1
+#read_db -container r [list $SSLIB]
+#set_reference_design r:/WORK/${design}
 set_top r:/WORK/${design}
 Setting top design to 'r:/WORK/transceiver_top'
 Status:   Elaborating design transceiver_top   ...  
@@ -51,7 +65,14 @@ Warning:  29 unlinked power cell(s) with no power down function on an ff or latc
 Top design successfully set to 'r:/WORK/transceiver_top'
 Reference design set to 'r:/WORK/transceiver_top'
 1
-read_verilog -i ./output/${design}.v
+##Implementation Container
+# Read implementation Design Files
+#read_ddc -container i "/home/ahesham/LABS/LAB3/output/sdet.ddc"
+# Read implementation technology libraries
+#read_db -container i [list $SSLIB]
+# set the top implementation Design
+#set_implementation_design i:/WORK/${design}
+read_verilog -container i "./output/${design}.v"
 No target library specified, default is WORK
 Loading verilog file '/home/ahesham/Desktop/amr/Project/Synthesis/output/transceiver_top.v'
 Current container set to 'i'
@@ -69,14 +90,41 @@ Warning:  29 unlinked power cell(s) with no power down function on an ff or latc
 Top design successfully set to 'i:/WORK/transceiver_top'
 Implementation design set to 'i:/WORK/transceiver_top'
 1
+#Don't verify
+#scan in
+#set_dont_verify_points -type port r:/WORK/*/SI
+#set_dont_verify_points -type port i:/WORK/*/SI
+#scan_out
+#set_dont_verify_points -type port r:/WORK/*/SO
+#set_dont_verify_points -type port i:/WORK/*/SO
+#Match compare points (DFFs and output ports) and run formal proof
 match
 Reference design is 'r:/WORK/transceiver_top'
 Implementation design is 'i:/WORK/transceiver_top'
 Status:  Checking designs...
 Status:  Building verification models...
+Status:  Processing Guide Commands...
 Status:  Generating datapath components ...
 Status:  Qualifying datapath components ...
 Status:  Datapath qualification complete.
+
+***************************** Guidance Summary *****************************
+                                         Status
+Command                 Accepted   Rejected  Unsupported  Unprocessed  Total
+----------------------------------------------------------------------------
+change_names        :          4          0          0          0          4
+environment         :          3          0          0          0          3
+instance_map        :          2          0          0          0          2
+mark                :          2          0          0          0          2
+
+SVF files read:
+  ./default.svf
+
+SVF files produced:
+  formality_svf/
+    svf.txt
+****************************************************************************
+
 Status:  Matching...
     
 *********************************** Matching Results ***********************************    
@@ -89,7 +137,8 @@ Status:  Matching...
 ****************************************************************************************
 
 1
-verify
+######################### Run Verification ########################
+set successful [verify]
 Reference design is 'r:/WORK/transceiver_top'
 Implementation design is 'i:/WORK/transceiver_top'
     
@@ -104,9 +153,31 @@ Implementation design is 'i:/WORK/transceiver_top'
 
 Status:  Verifying...
 
+***************************** Synopsys Auto Setup Summary ******************************
+
+!!! Synopsys Auto Setup Mode was enabled. !!!
+!!! Verification results are valid assuming the following setup constraints: !!!
+
+### RTL Interpretation Setup
+   set hdlin_ignore_parallel_case false
+   set hdlin_ignore_full_case false
+   set hdlin_error_on_mismatch_message false
+   set hdlin_ignore_embedded_configuration true
+
+### Test Logic Setup
+   set verification_verify_directly_undriven_output false
+   For details see report_dont_verify_points and report_constants
+
+
+For further details on Synopsys Auto Setup Mode: Type man synopsys_auto_setup
+****************************************************************************************
+
+
 ********************************* Verification Results *********************************
 Verification SUCCEEDED
-----------------------
+   ATTENTION: synopsys_auto_setup mode was enabled.
+              See Synopsys Auto Setup Summary for details.
+----------------------------------------------------------
  Reference design: r:/WORK/transceiver_top
  Implementation design: i:/WORK/transceiver_top
  72 Passing compare points
@@ -117,17 +188,29 @@ Passing (equivalent)           0       0       0       0      29      43       0
 Failing (not equivalent)       0       0       0       0       0       0       0       0
 ****************************************************************************************
 1
-report_matched_points    > ./report/fm_matched.rpt
-report_unmatched_points  > ./report/fm_unmatched.rpt
-report_failing_points    > ./report/fm_failing.rpt
-report_passing_points    > ./report/fm_passing.rpt
-report_aborted_points    > ./report/fm_aborted.rpt
-exit
+if {!$successful} {
+diagnose
+analyze_points -failing
+}
+########################### Reporting ############################# 
+#report_passing_points > "passing_points.rpt"
+#report_failing_points > "failing_points.rpt"
+#report_aborted_points > "aborted_points.rpt"
+#report_unverified_points > "unverified_points.rpt"
+report_status > formality_verification_result.rpt
+########################### Start GUI ############################# 
+start_gui
+1
 Information: Defining new variable 'design'. (CMD-041)
+Information: Defining new variable 'SSLIB'. (CMD-041)
+Information: Defining new variable 'successful'. (CMD-041)
+Information: Defining new variable 'hdlin_infer_enumerated_types'. (CMD-041)
+1
+fm_shell (verify)> exit
 
-Maximum memory usage for this session: 263288 KB
-CPU usage for this session: 0.95 seconds
-Current time: Mon Nov 26 12:40:00 2018
-Elapsed time: 0 seconds
+Maximum memory usage for this session: 271280 KB
+CPU usage for this session: 2.19 seconds
+Current time: Mon Nov 26 15:14:03 2018
+Elapsed time: 9 seconds
 
 Thank you for using Formality (R)!

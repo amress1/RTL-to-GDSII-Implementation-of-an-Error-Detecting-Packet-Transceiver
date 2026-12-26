@@ -3,16 +3,16 @@
 Report : qor
 Design : transceiver_top
 Version: G-2012.06-SP2
-Date   : Mon Nov 26 12:35:40 2018
+Date   : Mon Nov 26 15:12:53 2018
 ****************************************
 
 
   Timing Path Group 'clk'
   -----------------------------------
-  Levels of Logic:               9.00
-  Critical Path Length:          0.46
-  Critical Path Slack:           0.00
-  Critical Path Clk Period:      1.60
+  Levels of Logic:               7.00
+  Critical Path Length:          0.37
+  Critical Path Slack:           0.05
+  Critical Path Clk Period:      1.00
   Total Negative Slack:          0.00
   No. of Violating Paths:        0.00
   Worst Hold Violation:          0.00
@@ -25,10 +25,10 @@ Date   : Mon Nov 26 12:35:40 2018
   -----------------------------------
   Hierarchical Cell Count:          2
   Hierarchical Port Count:         60
-  Leaf Cell Count:                158
-  Buf/Inv Cell Count:              28
+  Leaf Cell Count:                166
+  Buf/Inv Cell Count:              32
   CT Buf/Inv Cell Count:            0
-  Combinational Cell Count:       115
+  Combinational Cell Count:       123
   Sequential Cell Count:           43
   Macro Count:                      0
   -----------------------------------
@@ -36,18 +36,18 @@ Date   : Mon Nov 26 12:35:40 2018
 
   Area
   -----------------------------------
-  Combinational Area:      134.330000
-  Noncombinational Area:   231.420007
-  Buf/Inv Area:             14.896000
+  Combinational Area:      143.107999
+  Noncombinational Area:   231.952007
+  Buf/Inv Area:             18.354000
   Net Area:                  0.000000
   -----------------------------------
-  Cell Area:               365.750007
-  Design Area:             365.750007
+  Cell Area:               375.060007
+  Design Area:             375.060007
 
 
   Design Rules
   -----------------------------------
-  Total Number of Nets:           208
+  Total Number of Nets:           216
   Nets With Violations:             0
   Max Trans Violations:             0
   Max Cap Violations:               0
@@ -59,10 +59,10 @@ Date   : Mon Nov 26 12:35:40 2018
   Compile CPU Statistics
   -----------------------------------------
   Resource Sharing:                    0.02
-  Logic Optimization:                  0.12
-  Mapping Optimization:                0.23
+  Logic Optimization:                  0.21
+  Mapping Optimization:                1.28
   -----------------------------------------
-  Overall Compile Time:                1.37
-  Overall Compile Wall Clock Time:     2.17
+  Overall Compile Time:                2.78
+  Overall Compile Wall Clock Time:     3.96
 
 1
