@@ -1,0 +1,68 @@
+ 
+****************************************
+Report : qor
+Design : transceiver_top
+Version: G-2012.06-SP2
+Date   : Mon Nov 26 12:35:40 2018
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:               9.00
+  Critical Path Length:          0.46
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      1.60
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:          2
+  Hierarchical Port Count:         60
+  Leaf Cell Count:                158
+  Buf/Inv Cell Count:              28
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:       115
+  Sequential Cell Count:           43
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:      134.330000
+  Noncombinational Area:   231.420007
+  Buf/Inv Area:             14.896000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:               365.750007
+  Design Area:             365.750007
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:           208
+  Nets With Violations:             0
+  Max Trans Violations:             0
+  Max Cap Violations:               0
+  -----------------------------------
+
+
+  Hostname: localhost.localdomain
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                    0.02
+  Logic Optimization:                  0.12
+  Mapping Optimization:                0.23
+  -----------------------------------------
+  Overall Compile Time:                1.37
+  Overall Compile Wall Clock Time:     2.17
+
+1

@@ -1,0 +1,73 @@
+#@ # 
+#@ # Running fm_shell Version G-2012.06-SP2 for amd64 -- Aug 23, 2012
+#@ # Date:   Mon Nov 26 12:40:00 2018
+#@ # Run by: ahesham@localhost.localdomain
+#@ 
+
+source /usr/synopsys/Formality/admin/setup/.synopsys_fm.setup
+#@ # -- Starting source /usr/synopsys/Formality/admin/setup/.synopsys_fm.setup
+
+#@ #
+#@ # .synopsys_fm.setup: Initialization File for Formality
+#@ #
+#@ 
+#@ 
+#@ #
+#@ # Enable stack trace output on fatal.  Not available for all architectures.
+#@ #
+#@ if { $sh_arch == "sparc" || $sh_arch == "sparcOS5" ||      $sh_arch == "hp700" || $sh_arch == "hpux10" } {
+#@   set_unix_variable SYNOPSYS_TRACE ""
+#@ }
+#@ 
+#@ #
+#@ # Variable settings
+#@ #
+#@ set sh_new_variable_message true
+#@ 
+#@ #
+#@ # Synopsys strongly recommends that you uncomment the following command
+#@ # in order to set sh_command_abbrev_mode to the value "Command-Line-Only".
+#@ # Command abbreviation is intended as an interactive convenience.  Using
+#@ # abbreviations in scripts can cause commands to fail in subsequent releases.
+#@ # 
+#@ #set sh_command_abbrev_mode "Command-Line-Only"
+#@ 
+#@ #
+#@ # Some useful aliases
+#@ #
+#@ alias list_commands		help
+#@ 
+#@ #
+#@ # The alias of q to quit is commented out.  Remove the comment 
+#@ # character if you want this alias.  Some users find that having 
+#@ # this particular alias causes problems when mixed with page-mode
+#@ # for reports - an accidental repeated 'q' not only cancels the
+#@ # output but exits the tool.
+#@ #
+#@ #alias q quit
+#@ # -- End source /usr/synopsys/Formality/admin/setup/.synopsys_fm.setup
+
+source -echo -verbose fm.tcl
+#@ # -- Starting source fm.tcl
+
+#@ set design transceiver_top
+#@ set_app_var search_path "/home/standard_cell_libraries/NangateOpenCellLibrary_PDKv1_3_v2010_12/lib/Front_End/Liberty/NLDM"
+#@ 
+#@ read_db NangateOpenCellLibrary_ss0p95vn40c.db
+#@ 
+#@ read_verilog -r {../RTL/tx.v ../RTL/rx.v ../RTL/transceiver_top.v}
+#@ set_top r:/WORK/${design}
+#@ 
+#@ read_verilog -i ./output/${design}.v
+#@ set_top i:/WORK/${design}
+#@ 
+#@ match
+#@ verify
+#@ 
+#@ report_matched_points    > ./report/fm_matched.rpt
+#@ report_unmatched_points  > ./report/fm_unmatched.rpt
+#@ report_failing_points    > ./report/fm_failing.rpt
+#@ report_passing_points    > ./report/fm_passing.rpt
+#@ report_aborted_points    > ./report/fm_aborted.rpt
+#@ 
+#@ exit
